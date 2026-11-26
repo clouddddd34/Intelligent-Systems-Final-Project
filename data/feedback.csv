@@ -1,0 +1,121 @@
+text,label,split
+The instructor explains difficult ideas clearly,positive,train
+I love how organized the lessons are,positive,train
+The practical exercises are really helpful,positive,train
+Our teacher is patient and encouraging,positive,train
+The course materials are excellent,positive,train
+I enjoyed the interactive classroom discussions,positive,train
+The library staff were friendly and helpful,positive,train
+The online portal is easy to use,positive,train
+The assignment feedback helped me improve,positive,train
+The lectures are engaging and informative,positive,train
+I am satisfied with the student services,positive,train
+The laboratory equipment works very well,positive,train
+The examples made the topic easy to understand,positive,train
+The professor answers questions thoughtfully,positive,train
+This subject has been a wonderful experience,positive,train
+The clear instructions made the project enjoyable,positive,train
+The study spaces are comfortable and quiet,positive,train
+I appreciate the quick responses from the office,positive,train
+The tutoring sessions were useful and supportive,positive,train
+The grading criteria are fair and transparent,positive,train
+I would recommend this course to other students,positive,train
+The workshops improved my confidence,positive,train
+The schedule gives us enough time to practice,positive,train
+The teaching quality exceeded my expectations,positive,train
+The campus facilities are clean and accessible,positive,train
+I feel supported by the academic adviser,positive,train
+The videos provide excellent explanations,positive,train
+Group activities helped me learn effectively,positive,train
+The instructor makes learning interesting,positive,train
+I am happy with the registration process,positive,train
+The instructor rushes through difficult ideas,negative,train
+The lessons are confusing and disorganized,negative,train
+The practical exercises are useless,negative,train
+Our teacher is impatient and dismissive,negative,train
+The course materials are outdated and poor,negative,train
+The classroom discussions are boring,negative,train
+The library staff were rude and unhelpful,negative,train
+The online portal is frustrating to use,negative,train
+The assignment feedback was vague and late,negative,train
+The lectures are dull and difficult to follow,negative,train
+I am dissatisfied with the student services,negative,train
+The laboratory equipment is broken,negative,train
+The examples made the topic more confusing,negative,train
+The professor ignores our questions,negative,train
+This subject has been a terrible experience,negative,train
+The unclear instructions made the project stressful,negative,train
+The study spaces are noisy and uncomfortable,negative,train
+I am frustrated by the slow responses from the office,negative,train
+The tutoring sessions were disappointing,negative,train
+The grading criteria are unfair and inconsistent,negative,train
+I would avoid taking this course again,negative,train
+The workshops were a waste of time,negative,train
+The schedule leaves too little time to practice,negative,train
+The teaching quality fell below my expectations,negative,train
+The campus facilities are dirty and inaccessible,negative,train
+I feel ignored by the academic adviser,negative,train
+The videos have poor sound and confusing explanations,negative,train
+Group activities did not help me learn,negative,train
+The instructor makes learning stressful,negative,train
+I am unhappy with the registration process,negative,train
+The class meets on Monday and Wednesday,neutral,train
+There are three assignments in this course,neutral,train
+The lecture slides are available on the portal,neutral,train
+The library closes at eight in the evening,neutral,train
+Our classroom is on the second floor,neutral,train
+The final examination takes two hours,neutral,train
+Students submit their reports online,neutral,train
+The course covers five chapters,neutral,train
+The laboratory session follows the lecture,neutral,train
+Registration begins next week,neutral,train
+The instructor uses a projector during class,neutral,train
+We work in groups of four students,neutral,train
+The office is located beside the library,neutral,train
+Attendance is recorded at the start of each session,neutral,train
+The textbook has twelve chapters,neutral,train
+The semester includes a midterm examination,neutral,train
+Consultation hours are posted on the door,neutral,train
+The assignment requires a written report,neutral,train
+The workshop lasts for one afternoon,neutral,train
+Our adviser sent the enrollment form by email,neutral,train
+The campus has two computer laboratories,neutral,train
+The next lesson introduces data structures,neutral,train
+Students receive a course outline in the first week,neutral,train
+The presentation is scheduled for Friday,neutral,train
+The online platform contains a discussion board,neutral,train
+The instructor assigned chapter six for reading,neutral,train
+The course has both lectures and practical sessions,neutral,train
+We have a quiz at the end of each unit,neutral,train
+The student services desk opens at nine,neutral,train
+The project accounts for part of the final grade,neutral,train
+The teacher gives clear and helpful explanations,positive,test
+I really enjoyed the practical sessions,positive,test
+The friendly adviser made registration easy,positive,test
+These excellent videos helped me understand the lessons,positive,test
+The library is a comfortable place to study,positive,test
+I appreciate the fair grading and useful feedback,positive,test
+The professor is supportive when we ask questions,positive,test
+The engaging workshops made me more confident,positive,test
+I am satisfied with the clean facilities,positive,test
+The well organized course helped me learn,positive,test
+The teacher gives confusing and unhelpful explanations,negative,test
+I found the practical sessions boring and stressful,negative,test
+The rude adviser made registration frustrating,negative,test
+These outdated videos are difficult to follow,negative,test
+The library is too noisy to study,negative,test
+The unfair grading and late feedback disappointed me,negative,test
+The professor is dismissive when we ask questions,negative,test
+The workshops wasted time and taught me little,negative,test
+I am dissatisfied with the broken facilities,negative,test
+The disorganized course made learning difficult,negative,test
+The class meets every Tuesday afternoon,neutral,test
+There are two reports to submit this semester,neutral,test
+The adviser emailed the consultation schedule,neutral,test
+The next examination covers chapters one to four,neutral,test
+The library has a desk on the ground floor,neutral,test
+The final project includes a group presentation,neutral,test
+Students can find the outline on the portal,neutral,test
+The lecture begins at ten in the morning,neutral,test
+The workshop takes place in the computer laboratory,neutral,test
+The instructor records attendance each Monday,neutral,test

@@ -1,0 +1,128 @@
+{
+  "train_rows": 90,
+  "test_rows": 30,
+  "accuracy": 1.0,
+  "macro_f1": 1.0,
+  "baseline_accuracy": 0.3333333333333333,
+  "report": {
+    "negative": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 10.0
+    },
+    "neutral": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 10.0
+    },
+    "positive": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 10.0
+    },
+    "accuracy": 1.0,
+    "macro avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 30.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 30.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      10,
+      0,
+      0
+    ],
+    [
+      0,
+      10,
+      0
+    ],
+    [
+      0,
+      0,
+      10
+    ]
+  ],
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "errors": [],
+  "challenge": {
+    "description": "9 synthetic stress cases; unrecognized predictions count as incorrect. Not representative of real-world frequency.",
+    "accuracy": 0.4444444444444444,
+    "rows": [
+      {
+        "text": "Great another broken portal just what I needed",
+        "label": "negative",
+        "case": "sarcasm",
+        "prediction": "negative"
+      },
+      {
+        "text": "I do not think this course is helpful",
+        "label": "negative",
+        "case": "negation",
+        "prediction": "positive"
+      },
+      {
+        "text": "El profesor nunca responde a mis preguntas",
+        "label": "negative",
+        "case": "Spanish",
+        "prediction": "unrecognized"
+      },
+      {
+        "text": "I expected a disaster but the instructor won me over",
+        "label": "positive",
+        "case": "implicit sentiment",
+        "prediction": "positive"
+      },
+      {
+        "text": "No complaints about the lessons",
+        "label": "positive",
+        "case": "negation",
+        "prediction": "positive"
+      },
+      {
+        "text": "\u6211\u5f88\u559c\u6b61\u9019\u9580\u8ab2",
+        "label": "positive",
+        "case": "Chinese",
+        "prediction": "unrecognized"
+      },
+      {
+        "text": "The word excellent appears twice in the survey",
+        "label": "neutral",
+        "case": "quoted sentiment",
+        "prediction": "neutral"
+      },
+      {
+        "text": "We discussed the difference between happy and unhappy",
+        "label": "neutral",
+        "case": "mentioned sentiment",
+        "prediction": "negative"
+      },
+      {
+        "text": "The form asks whether the facilities are poor",
+        "label": "neutral",
+        "case": "mentioned sentiment",
+        "prediction": "negative"
+      }
+    ]
+  },
+  "dataset": "120 synthetic authored examples; not real student feedback",
+  "environment": {
+    "python": "3.11.9",
+    "scikit_learn": "1.9.1"
+  }
+}
