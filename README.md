@@ -1,6 +1,6 @@
 # Campus Pulse — Student Feedback Sentiment Analyzer
 
-A local NLP course project that classifies English student feedback as positive, neutral or negative using TF-IDF and logistic regression.
+A local NLP course project that classifies English student feedback as positive, neutral or negative using TF-IDF, VADER sentiment features and logistic regression. VADER supplies sentiment vocabulary beyond the small training corpus; the classifier learns how to combine both feature sources.
 
 ## Start on Windows
 
@@ -34,7 +34,9 @@ For a recording, follow [RECORDING_GUIDE.md](RECORDING_GUIDE.md) and upload the 
 
 Measured results, versions and challenge outputs are written to `results/evaluation.json`. The fixed dataset has 90 training and 30 test examples. Features are fitted only on training text; test rows are never used for training. Model settings are fixed, with no parameter search. The model is not persisted as an unsafe pickle.
 
-**All bundled examples are synthetic.** Perfect performance on this small test set does not establish real-world accuracy. See `data/README.md` for provenance, label definitions and a plan for collecting real data.
+**All bundled examples are synthetic.** The current model gets 29/30 primary examples and 2/9 stress cases correct. These datasets have been inspected during development and are now reused diagnostics, not an untouched benchmark. The broader lexicon fixes unseen praise such as “a delight,” but does not solve sarcasm or quoted sentiment. See `data/README.md` for provenance, label definitions and a plan for collecting real data.
+
+The VADER lexicon is supplied by the installed package and does not require a network request at inference. Its three aggregate scores (compound, positive and negative), scaled by 0.5, are combined with TF-IDF vectors. Regression tests include the user-reported “delight” sentence and other praise, criticism and simple negation examples. They are development tests rather than independent accuracy evidence.
 
 ## CSV format
 
@@ -77,3 +79,4 @@ The server binds to the local machine. The application does not write submitted 
 - [scikit-learn TF-IDF](https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html)
 - [scikit-learn logistic regression](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html)
 - [Streamlit file uploader](https://docs.streamlit.io/develop/api-reference/widgets/st.file_uploader)
+- [VADER lexicon and rules](https://github.com/cjhutto/vaderSentiment): Hutto, C.J. & Gilbert, E.E. (2014). *VADER: A Parsimonious Rule-based Model for Sentiment Analysis of Social Media Text*. ICWSM.

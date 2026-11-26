@@ -18,7 +18,7 @@ def test_no_test_vocabulary_leakage():
                          "label": ["positive", "negative", "neutral", "neutral"],
                          "split": ["train", "train", "train", "test"]})
     model = train_model(data)
-    assert "uniquetesttoken" not in model.named_steps["tfidf"].vocabulary_
+    assert "uniquetesttoken" not in model.named_steps["features"].vectorizer_.vocabulary_
 
 
 def test_probabilities_and_unrecognized_input(trained):

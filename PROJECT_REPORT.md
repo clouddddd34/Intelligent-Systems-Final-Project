@@ -26,14 +26,14 @@ The primary dataset contains 120 synthetic English comments authored for this pr
 
 Positive labels express praise or satisfaction; negative labels express criticism or dissatisfaction; neutral labels describe facts without a clear opinion. Mixed feedback is not inherently neutral. The dataset does not adequately represent mixed comments or variation in actual student language.
 
-Training and test examples share a narrow style and vocabulary. There are no exact normalized duplicates, but semantic overlap still makes the test easier than real deployment. A separate nine-example synthetic challenge set explores known weaknesses without changing the model. Its class labels are illustrative judgments rather than independently validated annotations.
+Training and test examples share a narrow style and vocabulary. There are no exact normalized duplicates, but semantic overlap still makes the test easier than real deployment. A separate nine-example synthetic challenge set explores known weaknesses. Its class labels are illustrative judgments rather than independently validated annotations. Both sets have now been inspected during model revision, so their scores are reused development diagnostics rather than an untouched benchmark. A new independently labeled external test set is required for a generalization claim.
 
 ## 4. System design
 
 ```mermaid
 flowchart LR
     A[Typed feedback or CSV] --> B[Validate text and size]
-    B --> C[TF-IDF words and word pairs]
+    B --> C[TF-IDF plus VADER sentiment features]
     C --> D[Logistic regression]
     D --> E[Label and probability estimates]
     E --> F[Human review and CSV export]
@@ -42,17 +42,19 @@ flowchart LR
     D --> I
 ```
 
-The software separates model logic (`sentiment.py`) from presentation (`app.py`). Training is cached by dataset content. Submitted comments remain in application memory and are not added to the training set.
+The software separates model logic (`sentiment.py`) from presentation (`app.py`). Training is cached by dataset content and model version. Submitted comments remain in application memory and are not added to the training set.
 
 TF-IDF converts text into a sparse numerical vector. Frequent terms within a document receive weight, while terms common across training documents receive less weight. Word pairs provide limited context. The vectorizer lowercases text, normalizes accents and uses sublinear term frequency. Stop words are retained to avoid deliberately discarding negation terms, although this does not solve negation understanding.
 
-Logistic regression learns coefficients linking features to the three labels. It uses C=4.0, max_iter=1000 and random_state=42. These settings are fixed; no tuning is performed against the test set. At inference the class with the largest estimated probability is returned. Inputs with zero known features receive an `unrecognized` status. Empty entries are flagged separately in batch mode.
+VADER adds an external English sentiment lexicon and composition rules. Three aggregate scores (compound, positive and negative), scaled by 0.5 to limit their contribution relative to unit-normalized TF-IDF vectors, are appended to the sparse word features. This lets the model use sentiment words absent from the synthetic training vocabulary, such as “delight.” It also introduces lexicon-related failure modes with quoted words and sarcasm. The scaling was revised during development after checking regression and diagnostic outputs; no claim of independent model selection is made.
 
-The interface shows positively contributing features for the predicted class, calculated as TF-IDF value times class coefficient. This describes part of the learned score; it is not a causal explanation or a complete account of the decision. Model probabilities are uncalibrated. A value below 60% triggers a review prompt, using a heuristic threshold that has not been validated.
+Logistic regression learns coefficients linking these combined features to the three labels. It uses C=4.0, max_iter=1000 and random_state=42. At inference the class with the largest estimated probability is returned. Inputs with zero known word features and zero lexicon sentiment evidence receive an `unrecognized` status. Empty entries are flagged separately in batch mode.
+
+The interface shows positively contributing features for the predicted class, calculated as feature value times class coefficient, including aggregate lexicon signals. This describes part of the learned score; it is not a causal explanation or a complete account of the decision. Model probabilities are uncalibrated. A value below 60% triggers a review prompt, using a heuristic threshold that has not been validated.
 
 ## 5. Implementation
 
-The system uses Python, pandas, scikit-learn and Streamlit. The interface includes single-comment analysis, CSV batch analysis, evaluation and project documentation. CSV processing permits up to 1,000 entries with a 2 MB file limit and a 5,000-character limit per entry. Only the text column is retained. Formula-like text is escaped in exports to reduce spreadsheet formula execution risk.
+The system uses Python, pandas, scikit-learn, vaderSentiment and Streamlit. The interface includes single-comment analysis, CSV batch analysis, evaluation and project documentation. CSV processing permits up to 1,000 entries with a 2 MB file limit and a 5,000-character limit per entry. Only the text column is retained. Formula-like text is escaped in exports to reduce spreadsheet formula execution risk.
 
 The vectorizer and classifier are contained in one pipeline and fitted on training rows only. Validation rejects duplicate normalized dataset text and invalid labels or splits. No serialized executable model object is loaded from user input.
 
@@ -60,23 +62,23 @@ The vectorizer and classifier are contained in one pipeline and fitted on traini
 
 Run `python evaluate.py` to reproduce exact results in `results/evaluation.json`. The primary measures are accuracy and macro F1, supplemented by per-class precision, recall, F1 and a confusion matrix. A majority-class classifier provides a baseline. Because training labels are balanced, its tied class is selected alphabetically; baseline test accuracy is 33.3%.
 
-The initial measured run achieved **100% accuracy and 1.000 macro F1 on 30 synthetic test examples**. Each class had precision, recall and F1 of 1.000 with support 10. The confusion matrix, with rows and columns ordered negative / neutral / positive, was:
+The revised model achieved **96.7% accuracy (29/30) and 0.967 macro F1** on the reused synthetic primary set. The confusion matrix, with rows and columns ordered negative / neutral / positive, was:
 
 | Actual / Predicted | Negative | Neutral | Positive |
 | --- | ---: | ---: | ---: |
-| Negative | 10 | 0 | 0 |
+| Negative | 9 | 1 | 0 |
 | Neutral | 0 | 10 | 0 |
 | Positive | 0 | 0 | 10 |
 
-There were no errors on the primary test set. These results only demonstrate separability of this small authored dataset. They do not show 100% accuracy on real feedback, statistical robustness, demographic fairness or reliable understanding of language.
+The comment “The professor is dismissive when we ask questions” was incorrectly predicted neutral. The original TF-IDF-only model got 30/30 on this set but failed the user's clearly positive “delight” comment. The revision fixes that reported case without adding it to training data, at the cost of a lower diagnostic score. These results do not establish real-world reliability, statistical robustness or demographic fairness.
 
-The separate challenge outputs are recorded in the same JSON and displayed in the evaluation page. The initial run classified **4 of 9 challenge cases correctly (44.4%)**. It incorrectly predicted positive for “I do not think this course is helpful”; Spanish and Chinese examples were unrecognized; and two factual statements mentioning sentiment words were predicted negative. An unrecognized challenge prediction counts as incorrect. Challenge accuracy is descriptive and does not estimate production performance because the examples were deliberately selected to be difficult.
+The separate challenge outputs are recorded in the same JSON and displayed in the evaluation page. The revised model classified **2 of 9 challenge cases correctly (22.2%)**, compared with 4/9 for the original model. It still misses distant negation, now also misreads the sarcasm example, and mistakes factual mentions of sentiment words for opinions. Spanish and Chinese examples remain unrecognized. This regression is retained and reported rather than hidden: wider sentiment vocabulary does not guarantee better contextual reasoning. An unrecognized prediction counts as incorrect. These deliberately difficult development cases do not estimate production performance.
 
 ## 7. Analysis and limitations
 
 The model can associate familiar praise, criticism and factual phrasing with labels. This makes its behavior easy to inspect and its training inexpensive. Word-level associations have clear limits: a negative word mentioned inside a factual statement may influence sentiment incorrectly; a negated positive phrase may retain a positive association; sarcasm can reverse the apparent meaning.
 
-The synthetic corpus is too small and homogeneous to support broad conclusions. It has no multiple-annotator label validation and no measured inter-annotator agreement. Real feedback can contain spelling errors, code switching, slang, long paragraphs and opinions about different aspects. An English model cannot reliably classify other languages. Zero-vocabulary detection catches some unsupported inputs, but familiar tokens can still create confident errors on unrelated text.
+The synthetic corpus is too small and homogeneous to support broad conclusions. It has no multiple-annotator label validation and no measured inter-annotator agreement. Real feedback can contain spelling errors, code switching, slang, long paragraphs and opinions about different aspects. An English model cannot reliably classify other languages. Zero-feature detection catches some unsupported inputs, but familiar word or lexicon evidence can still create confident errors on unrelated text.
 
 The system assigns a single overall class and can hide mixed opinions. Probability estimates are not calibrated, and the review threshold is a presentation aid. There is no validated abstention policy or automatic fairness guarantee.
 
@@ -101,3 +103,4 @@ Setup and launch commands appear in README.md. `python -m pytest -q` checks trai
 - [scikit-learn: TfidfVectorizer](https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html)
 - [scikit-learn: LogisticRegression](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html)
 - [Streamlit: File uploader](https://docs.streamlit.io/develop/api-reference/widgets/st.file_uploader)
+- Hutto, C.J. & Gilbert, E.E. (2014). *VADER: A Parsimonious Rule-based Model for Sentiment Analysis of Social Media Text*. ICWSM. [Official implementation](https://github.com/cjhutto/vaderSentiment).

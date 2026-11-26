@@ -1,20 +1,20 @@
 {
   "train_rows": 90,
   "test_rows": 30,
-  "accuracy": 1.0,
-  "macro_f1": 1.0,
+  "accuracy": 0.9666666666666667,
+  "macro_f1": 0.9665831244778613,
   "baseline_accuracy": 0.3333333333333333,
   "report": {
     "negative": {
       "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
+      "recall": 0.9,
+      "f1-score": 0.9473684210526315,
       "support": 10.0
     },
     "neutral": {
-      "precision": 1.0,
+      "precision": 0.9090909090909091,
       "recall": 1.0,
-      "f1-score": 1.0,
+      "f1-score": 0.9523809523809523,
       "support": 10.0
     },
     "positive": {
@@ -23,24 +23,24 @@
       "f1-score": 1.0,
       "support": 10.0
     },
-    "accuracy": 1.0,
+    "accuracy": 0.9666666666666667,
     "macro avg": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
+      "precision": 0.9696969696969697,
+      "recall": 0.9666666666666667,
+      "f1-score": 0.9665831244778613,
       "support": 30.0
     },
     "weighted avg": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
+      "precision": 0.9696969696969696,
+      "recall": 0.9666666666666667,
+      "f1-score": 0.9665831244778613,
       "support": 30.0
     }
   },
   "confusion_matrix": [
     [
-      10,
-      0,
+      9,
+      1,
       0
     ],
     [
@@ -59,16 +59,29 @@
     "neutral",
     "positive"
   ],
-  "errors": [],
+  "errors": [
+    {
+      "text": "The professor is dismissive when we ask questions",
+      "label": "negative",
+      "prediction": "neutral"
+    }
+  ],
+  "model_version": "tfidf-vader-logreg-v2",
+  "evaluation_status": "Reused synthetic development diagnostics after model revision; not an untouched external test set.",
+  "external_features": {
+    "source": "VADER English sentiment lexicon and rules",
+    "version": "3.3.2",
+    "scale": 0.5
+  },
   "challenge": {
     "description": "9 synthetic stress cases; unrecognized predictions count as incorrect. Not representative of real-world frequency.",
-    "accuracy": 0.4444444444444444,
+    "accuracy": 0.2222222222222222,
     "rows": [
       {
         "text": "Great another broken portal just what I needed",
         "label": "negative",
         "case": "sarcasm",
-        "prediction": "negative"
+        "prediction": "positive"
       },
       {
         "text": "I do not think this course is helpful",
@@ -104,13 +117,13 @@
         "text": "The word excellent appears twice in the survey",
         "label": "neutral",
         "case": "quoted sentiment",
-        "prediction": "neutral"
+        "prediction": "positive"
       },
       {
         "text": "We discussed the difference between happy and unhappy",
         "label": "neutral",
         "case": "mentioned sentiment",
-        "prediction": "negative"
+        "prediction": "positive"
       },
       {
         "text": "The form asks whether the facilities are poor",

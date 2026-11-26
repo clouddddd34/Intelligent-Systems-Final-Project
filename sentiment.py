@@ -4,14 +4,42 @@ import io
 
 import numpy as np
 import pandas as pd
+from scipy.sparse import csr_matrix, hstack
+from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 from sklearn.pipeline import Pipeline
+from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
 
 DATA_PATH = Path(__file__).parent / "data" / "feedback.csv"
 LABELS = ["negative", "neutral", "positive"]
 MAX_LENGTH = 5000
+MODEL_VERSION = "tfidf-vader-logreg-v2"
+
+
+class SentimentFeatures(TransformerMixin, BaseEstimator):
+    """Combine learned vocabulary with an external English sentiment lexicon."""
+
+    def fit(self, texts, y=None):
+        self.vectorizer_ = TfidfVectorizer(
+            lowercase=True, strip_accents="unicode", ngram_range=(1, 2), sublinear_tf=True
+        ).fit(texts)
+        self.analyzer_ = SentimentIntensityAnalyzer()
+        return self
+
+    def transform(self, texts):
+        texts = list(texts)
+        words = self.vectorizer_.transform(texts)
+        scores = [self.analyzer_.polarity_scores(text) for text in texts]
+        # Fixed feature scaling; the classifier learns how to use this evidence.
+        lexical = np.array([[s["compound"], s["pos"], s["neg"]] for s in scores]) * 0.5
+        return hstack([words, csr_matrix(lexical)], format="csr")
+
+    def get_feature_names_out(self, input_features=None):
+        return np.concatenate([self.vectorizer_.get_feature_names_out(), [
+            "Lexicon: overall sentiment", "Lexicon: positive evidence", "Lexicon: negative evidence"
+        ]])
 
 
 def load_data(path=DATA_PATH):
@@ -34,7 +62,7 @@ def load_data(path=DATA_PATH):
 def train_model(data):
     train = data[data.split == "train"]
     model = Pipeline([
-        ("tfidf", TfidfVectorizer(lowercase=True, strip_accents="unicode", ngram_range=(1, 2), sublinear_tf=True)),
+        ("features", SentimentFeatures()),
         ("classifier", LogisticRegression(C=4.0, max_iter=1000, random_state=42)),
     ])
     model.fit(train.text, train.label)
@@ -46,12 +74,13 @@ def predict(model, text):
         raise ValueError("Enter some feedback first.")
     if len(text) > MAX_LENGTH:
         raise ValueError(f"Feedback must contain at most {MAX_LENGTH} characters.")
-    vector = model.named_steps["tfidf"].transform([text])
+    features = model.named_steps["features"]
+    vector = features.transform([text])
     classifier = model.named_steps["classifier"]
     probabilities = classifier.predict_proba(vector)[0]
     winner = int(np.argmax(probabilities))
     contributions = vector.toarray()[0] * classifier.coef_[winner]
-    vocabulary = model.named_steps["tfidf"].get_feature_names_out()
+    vocabulary = features.get_feature_names_out()
     indices = np.argsort(contributions)[::-1]
     return {
         "label": str(classifier.classes_[winner]) if vector.nnz else "unrecognized",
